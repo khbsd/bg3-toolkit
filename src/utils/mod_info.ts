@@ -34,6 +34,10 @@ export const ModUuidRegex: RegExp = new RegExp(
   /id="UUID"\s+type="FixedString"\s+value="(?<modUuid>[^"]*)"/,
   "g",
 );
+export const FolderRegex: RegExp = new RegExp(
+  /id="Folder"\s+type="LSWString"\s+value="(?<folder>[^"]*)"/,
+  "g",
+);
 export const IconUuidRegex: RegExp = new RegExp(
   /id="UUID"\s+type="FixedString"\s+value="(?<iconUuid>[^"]*)"/,
   "g",
@@ -50,7 +54,7 @@ export type ModIndicator = {
 export const indicatorFiles: ModIndicator[] = [
   {
     name: "meta.lsx",
-    re: [NameRegex, AuthorRegex, ModUuidRegex],
+    re: [NameRegex, AuthorRegex, ModUuidRegex, FolderRegex],
     of: ModOption[ModOption.preexists],
     type: "file",
   },
@@ -159,6 +163,7 @@ export async function getModInfo(): Promise<ModOptions> {
   let opts: ModOptions = {
     name: "",
     author: "",
+    folder: undefined,
     modUuid: undefined,
     iconUuid: undefined,
   };
@@ -293,7 +298,7 @@ export async function getSeVersion(): Promise<number> {
     let gitData: string | any = await res.json();
     let tag: string = gitData.tag_name;
     verNum = Number(tag.match(/[\d]+/));
-    
+
     consoleWebviewLog("found latest bg3se version:", verNum);
   } catch (err) {
     consoleWebviewLog(err);

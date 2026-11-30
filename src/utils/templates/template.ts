@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 
 import { consoleWebviewLog } from "../../webview/console";
 import { getConf } from "../config";
+import { getModPath } from "../file";
 import { getModInfo, getSeVersion, ModOption } from "../mod_info";
 import { Handle, Uuid } from "../uuid_handle";
 import {
@@ -179,6 +180,7 @@ export class TemplateDds extends TemplateFolder {
 export type ModOptions = {
   name: string;
   author: string;
+  folder?: string;
   wsPath?: string;
   assets?: boolean;
   items?: boolean;
@@ -198,6 +200,7 @@ export class ModTemplate {
   name: string;
   author: string;
   wsPath: string;
+  folder: string;
   assets?: boolean;
   items?: boolean;
   scripting?: boolean;
@@ -220,6 +223,7 @@ export class ModTemplate {
   constructor(opts: ModOptions) {
     this.author = opts.author;
     this.name = opts.name;
+    this.folder = this.name.replaceAll(" ", "");
 
     const uuid = new Uuid();
     const handle = new Handle();
@@ -239,7 +243,12 @@ export class ModTemplate {
     this.iconUuid = this.iconUuid ?? uuid.get();
     this.initHandle = handle.handle;
     this.language = getDisplayLanguageName().name;
-    this.wsPath = opts?.wsPath ?? path.join(getWorkspacePath());
+    try {
+      this.wsPath = opts?.wsPath ?? getModPath(getWorkspacePath());
+    } catch (err) {
+      consoleWebviewLog(err);
+      this.wsPath = getWorkspacePath();
+    }
   }
 
   public format(): ModTemplate {
@@ -333,8 +342,8 @@ export class ModTemplate {
         return;
       }
       for (const link of linkPaths) {
-        const fullLinkPath = path.join(this.wsPath, link, this.name);
-        const dataLinkPath = path.join(gameDataPath, link, this.name);
+        const fullLinkPath = path.join(this.wsPath, link, this.folder);
+        const dataLinkPath = path.join(gameDataPath, link, this.folder);
 
         for (const p of [
           path.dirname(fullLinkPath),
