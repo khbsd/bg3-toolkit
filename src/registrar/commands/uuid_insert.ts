@@ -12,10 +12,16 @@ export class Command {
         if (e === undefined) {
           return;
         }
-        insertAt(new Uuid().uuid, e.selection);
+        
+        insertAt(
+          new Uuid().get(
+            e.document.fileName.toLowerCase().includes("meta.lsx"),
+          ),
+          e.selection,
+        );
       },
     );
-    
+
     return disposable;
   }
 }

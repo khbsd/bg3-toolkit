@@ -79,8 +79,14 @@ export async function activate(context: vscode.ExtensionContext) {
     // register listeners
     r.registerListeners();
   } else {
-    let makeModCmd = require("./registrar/commands/make_mod_template");
-    context.subscriptions.push(new makeModCmd.Command().get());
+    const noWorkspaceCmds = [
+      require("./registrar/commands/make_mod_template"),
+      require("./registrar/commands/unpack_mod"),
+    ];
+    for (const cmd of noWorkspaceCmds) {
+      context.subscriptions.push(new cmd.Command().get());
+      console.log(cmd);
+    }
   }
 }
 
