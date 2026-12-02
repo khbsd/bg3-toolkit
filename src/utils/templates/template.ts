@@ -239,7 +239,7 @@ export class ModTemplate {
         consoleWebviewLog("set", key, "to", opts[key]);
       }
     }
-    this.modUuid = this.modUuid ?? uuid.get(true);
+    this.modUuid = this.modUuid ?? uuid.get();
     this.iconUuid = this.iconUuid ?? uuid.get();
     this.initHandle = handle.handle;
     this.language = getDisplayLanguageName().name;

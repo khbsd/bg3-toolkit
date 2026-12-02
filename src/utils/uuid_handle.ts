@@ -22,9 +22,13 @@ const illegal = "fag";
 const value_length: number = 36;
 const dash_pos: number[] = [8, 13, 18, 23];
 
-export function getChar(forMeta?: boolean): string {
-  let char: string = chars[Math.floor(Math.random() * chars.length)];
-  while (forMeta && char === "g") {
+export function getChar(forUuid?: boolean): string {
+  let char: string;
+  if (forUuid) {
+    char = chars.slice(0, chars.length - 1)[
+      Math.floor(Math.random() * (chars.length - 1))
+    ];
+  } else {
     char = chars[Math.floor(Math.random() * chars.length)];
   }
   return char;
@@ -38,17 +42,17 @@ export class Uuid {
     this.uuid = this.get();
   }
 
-  public get(forMeta: boolean = false): string {
+  public get(): string {
     let uuid: string = "";
     for (let p = 0; p < value_length; p++) {
       if (dash_pos.includes(p)) {
         uuid += "-";
       } else {
-        uuid += getChar(forMeta);
+        uuid += getChar(true);
       }
     }
     if (uuid.includes(illegal)) {
-      return this.get(forMeta);
+      return this.get();
     }
 
     return uuid;

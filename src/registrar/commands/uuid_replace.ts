@@ -10,17 +10,11 @@ export class Command {
       "bg3-toolkit.uuidReplace",
       async () => {
         const oldUuid = getSelectionOrCursorWord();
-        const e = vscode.window.activeTextEditor;
-        if (e === undefined) {
-          return;
-        }
 
         await replaceInFiles(
           await vscode.workspace.findFiles(editableGlob),
           oldUuid,
-          new Uuid().get(
-            e.document.fileName.toLowerCase().includes("meta.lsx"),
-          ),
+          new Uuid().get(),
         );
       },
     );

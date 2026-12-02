@@ -14,9 +14,7 @@ export class Command {
         }
         
         insertAt(
-          new Uuid().get(
-            e.document.fileName.toLowerCase().includes("meta.lsx"),
-          ),
+          new Uuid().get(),
           e.selection,
         );
       },
