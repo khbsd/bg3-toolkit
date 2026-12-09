@@ -385,7 +385,7 @@ export class ModTemplate {
       generateDds(image);
     }
 
-    consoleWebviewLog("mod template for", this.name, "(re)built!");
+    consoleWebviewLog("mod template for", this.name, (this.preexists ? "re" : "") + "built!");
   }
 }
 

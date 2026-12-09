@@ -79,7 +79,7 @@ export class Version64 {
   public version64Extract(version: bigint | string | number): number[] {
     let nums: number[] = [];
 
-    if (typeof version === "string" || typeof version === "number") {
+    if (typeof version !== "bigint") {
       version = BigInt(version);
     }
 
@@ -144,7 +144,7 @@ export class Version64 {
         line + version,
       );
     }
-    
+
     fs.writeFileSync(metaPath, metaFileContents, { flag: "w" });
   }
 }
