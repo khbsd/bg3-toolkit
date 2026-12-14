@@ -413,7 +413,10 @@ export async function modOptPrompts(
   let q: string | undefined;
   for (const o of optionPrompts) {
     let key = o.category as keyof ModOptions;
-    if (key === ModOption[ModOption.symlinks] && isMacOs()) {
+    if (
+      key === ModOption[ModOption.symlinks] &&
+      (isMacOs() || !getConf().gameDataPath)
+    ) {
       continue;
     }
     if (!mo[key]) {
