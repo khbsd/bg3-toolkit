@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 
 import { getConf } from "../utils/config";
 import { getNames } from "../utils/enum";
-import { getModPath } from "../utils/file";
+import { getModName, getModPath } from "../utils/file";
 import { HtmlData, HtmlDataUtils } from "../utils/html";
 import { FileFormats } from "../utils/ls-formats/formats";
 import { convertAll, pack } from "../utils/ls-formats/junction";
@@ -90,6 +90,7 @@ export class ToolkitWebviewViewProvider implements vscode.WebviewViewProvider {
       } else if (data.type === "make-mod") {
         makeModTemplate();
       } else if (data.type === "debug") {
+        consoleWebviewLog(getModName(getModPath(getWorkspacePath())));
         consoleWebviewLog("message received: " + data.msg);
       }
 

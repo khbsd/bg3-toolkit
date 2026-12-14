@@ -11,7 +11,7 @@ import {
   isEditable,
   isLoca,
 } from "./ls-formats/formats";
-import { hasMetaFile } from "./mod_info";
+import { FolderRegex, getMetaFile, hasMetaFile } from "./mod_info";
 import { getWorkspacePath } from "./ws";
 const virtualTextureRegex: RegExp = /Textures_[\d]+/;
 const hotfixPatchRegex: RegExp = /Patch[\d]+_Hotfix[\d]+/;
@@ -85,6 +85,19 @@ export function getModPath(wsPath: string): string {
 }
 
 export function getModName(modPath: string): string {
+  const metaFile = getMetaFile();
+  if (metaFile) {
+    consoleWebviewLog("getting mod name from meta file: " + metaFile.path);
+    let contents = fs.readFileSync(metaFile.path).toString();
+    if (contents) {
+      for (const result of contents.matchAll(FolderRegex)) {
+        if (result.groups) {
+          return result.groups["folder"];
+        }
+      }
+    }
+  }
+
   consoleWebviewLog("getting mod name from mod path: " + modPath);
   consoleWebviewLog(modPath.split(path.sep).at(-1));
   return modPath.split(path.sep).at(-1) ?? "";

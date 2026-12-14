@@ -168,6 +168,7 @@ export interface TemplateDds {
 export class TemplateDds extends TemplateFolder {
   width: number;
   height?: number;
+
   constructor(td: TemplateDds) {
     super({ path: td.path });
     this.width = td.width;
@@ -177,7 +178,7 @@ export class TemplateDds extends TemplateFolder {
   }
 }
 
-export type ModOptions = {
+export class ModOptions {
   name: string;
   author: string;
   folder?: string;
@@ -189,44 +190,11 @@ export type ModOptions = {
   iconUuid?: string;
   preexists?: boolean;
   symlinks?: boolean;
-};
-
-// TODO: if a metafile already exists, grab it and use it for these fields
-// same for iconUuid
-export class ModTemplate {
-  // named this way so they align with the names of the placeholders
-
-  // ModOptions:
-  name: string;
-  author: string;
-  wsPath: string;
-  folder: string;
-  assets?: boolean;
-  items?: boolean;
-  scripting?: boolean;
-  modUuid?: string;
-  iconUuid?: string;
-  preexists?: boolean;
-  symlinks?: boolean;
-
-  initHandle: string;
-  language: string;
-
-  // latest version as of typing this, but is dynamically updated when calling
-  // this.getSeVersion()
-  seVersion: number = 33;
-
-  modFiles: TemplateFile[] = [];
-  modImages: TemplateDds[] = [];
-  modPaths: TemplateFolder[] = [];
 
   constructor(opts: ModOptions) {
-    this.author = opts.author;
     this.name = opts.name;
-    this.folder = this.name.replaceAll(" ", "");
-
+    this.author = opts.author;
     const uuid = new Uuid();
-    const handle = new Handle();
 
     for (const attr of Object.keys(opts)) {
       const key = attr as keyof typeof opts;
@@ -239,16 +207,54 @@ export class ModTemplate {
         consoleWebviewLog("set", key, "to", opts[key]);
       }
     }
+
     this.modUuid = this.modUuid ?? uuid.get();
     this.iconUuid = this.iconUuid ?? uuid.get();
-    this.initHandle = handle.handle;
-    this.language = getDisplayLanguageName().name;
+  }
+}
+
+export class ModTemplate extends ModOptions {
+  // the two vars from ModOptions that need to be defined
+  wsPath: string;
+  folder: string;
+  initHandle: string;
+  language: string;
+
+  // latest version as of typing this, but is dynamically updated when calling
+  // this.getSeVersion()
+  seVersion: number = 33;
+
+  modFiles: TemplateFile[] = [];
+  modImages: TemplateDds[] = [];
+  modPaths: TemplateFolder[] = [];
+
+  constructor(opts: ModOptions) {
+    super({ name: opts.name, author: opts.author });
+    this.author = opts.author;
+    this.name = opts.name;
+    this.folder = this.name.replaceAll(" ", "");
+
+    for (const attr of Object.keys(opts)) {
+      const key = attr as keyof typeof opts;
+      if (
+        this.hasOwnProperty(key) &&
+        opts[key] !== undefined &&
+        this[key] === undefined
+      ) {
+        Reflect.set(this, key, opts[key]);
+        consoleWebviewLog("set", key, "to", opts[key]);
+      }
+    }
+
     try {
       this.wsPath = opts?.wsPath ?? getModPath(getWorkspacePath());
     } catch (err) {
       consoleWebviewLog(err);
       this.wsPath = getWorkspacePath();
     }
+
+    this.initHandle = new Handle().handle;
+    this.language = getDisplayLanguageName().name;
   }
 
   public format(): ModTemplate {
@@ -385,7 +391,11 @@ export class ModTemplate {
       generateDds(image);
     }
 
-    consoleWebviewLog("mod template for", this.name, (this.preexists ? "re" : "") + "built!");
+    consoleWebviewLog(
+      "mod template for",
+      this.name,
+      (this.preexists === true ? "re" : "") + "built!",
+    );
   }
 }
 

@@ -267,7 +267,8 @@ export async function getModInfo(): Promise<ModOptions> {
               .length > 0;
           if (Reflect.get(opts, indicator.of) === undefined) {
             consoleWebviewLog(
-              indicator.of,
+              path.join(indicator.name, opts.name),
+              "symlink",
               "found at",
               "'" + gameDataPath + "',",
               "marking as",
@@ -276,7 +277,11 @@ export async function getModInfo(): Promise<ModOptions> {
             Reflect.set(opts, indicator.of, exists);
           }
         } catch (err) {
-          consoleWebviewLog(indicator.of, "missing, marking as", exists);
+          consoleWebviewLog(
+            indicator.of,
+            "missing, marking as",
+            exists,
+          );
           Reflect.set(opts, indicator.of, exists);
         }
 
