@@ -92,7 +92,9 @@ export function getModName(modPath: string): string {
     if (contents) {
       for (const result of contents.matchAll(FolderRegex)) {
         if (result.groups) {
-          return result.groups["folder"];
+          let name: string = result.groups["folder"];
+          consoleWebviewLog("found name: ", name);
+          return name;
         }
       }
     }
@@ -192,7 +194,7 @@ export function getFiles(wsPath: string, opts?: getFilesOpts): LsFile[] {
 
   function pushToFiles(entry: fs.Dirent) {
     files.push(new LsFile(path.join(entry.parentPath, entry.name)));
-    consoleWebviewLog("added", entry.name);
+    consoleWebviewLog("collected file", entry.name);
   }
 
   for (let entry of dirents) {

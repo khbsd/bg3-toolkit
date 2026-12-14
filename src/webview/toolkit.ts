@@ -90,7 +90,6 @@ export class ToolkitWebviewViewProvider implements vscode.WebviewViewProvider {
       } else if (data.type === "make-mod") {
         makeModTemplate();
       } else if (data.type === "debug") {
-        consoleWebviewLog(getModName(getModPath(getWorkspacePath())));
         consoleWebviewLog("message received: " + data.msg);
       }
 

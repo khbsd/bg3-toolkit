@@ -42,7 +42,7 @@ export class Pak extends ConvertCommon {
         this.modPath,
         file.path,
       );
-      consoleWebviewLog("adding file: " + relPath);
+      consoleWebviewLog("adding file:", relPath, "to pak");
       try {
         builder.add_file(relPath, new Uint8Array(fContents));
       } catch (err) {
