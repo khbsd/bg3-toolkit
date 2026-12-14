@@ -71,11 +71,11 @@ const itemDds: TemplateDds[] = [
   { width: 380, path: "Public/Game/GUI/Assets/Tooltips/ItemIcons/icons.dds" },
   {
     width: 144,
-    path: "Public/Game/GUI/Assets/ControllerUIicons/skills_png/abilities.dds",
+    path: "Public/Game/GUI/Assets/ControllerUIIcons/skills_png/abilities.dds",
   },
   {
     width: 144,
-    path: "Public/Game/GUI/Assets/ControllerUIicons/items_png/items.dds",
+    path: "Public/Game/GUI/Assets/ControllerUIIcons/items_png/items.dds",
   },
   {
     width: 256,
