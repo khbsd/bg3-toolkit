@@ -307,6 +307,8 @@ export function replaceLocaSymbols(e: vscode.TextEditor) {
   let beforeOpening = false;
   let cpos = active.character;
   let line = active.line;
+  let vRegex = /version[\s]*=[\s]*"[\d\s]*"[\s]*/;
+
   while (!beforeOpening && cpos >= 0) {
     let oldPos1 = new vscode.Position(line, cpos);
 
@@ -331,39 +333,50 @@ export function replaceLocaSymbols(e: vscode.TextEditor) {
     return;
   }
 
-  let version = doc
-    .lineAt(line)
-    .text.slice(0, active.character - 1)
-    .match(/version[\s]*=[\s]*"[\d\s]*"[\s]*/)?.[0].length;
-
-  if (!version) {
-    version = 0;
+  let version: string | undefined;
+  line = active.line;
+  while (!version && line >= 0) {
+    line -= 1;
+    version = doc.lineAt(line).text.match(vRegex)?.[0];
   }
 
-  let beforePos1 = new vscode.Position(active.line, active.character - 1);
+  if (!version) {
+    version = 'version="1"';
+  }
+
+  let beforePos1 = new vscode.Position(
+    active.line,
+    Math.max(active.character - 1, 0),
+  );
   let beforeLatestRange = new vscode.Range(
-    new vscode.Position(active.line, active.character - version - 1),
+    new vscode.Position(
+      active.line,
+      Math.max(active.character - version.length - 1, 0),
+    ),
     beforePos1,
   );
 
+  let beforeChars: string = doc.getText(beforeLatestRange);
   let latestRange = new vscode.Range(beforePos1, active);
   let latestChar = doc.getText(latestRange);
 
   function edit(replace: string) {
     e.edit((editBuilder) => {
+      // needs special formatting bc the console is an html page, so "&gt;" renders as ">"
+      consoleWebviewLog(
+        "replacing",
+        latestChar,
+        "with",
+        [replace.slice(0, 1), "\\", replace.slice(1)].join(""),
+      );
       editBuilder.delete(latestRange);
       editBuilder.insert(beforePos1, replace);
     });
   }
 
-  console.log(doc.getText(beforeLatestRange));
-
   if (latestChar === "<") {
     edit("&lt;");
-  } else if (
-    latestChar === ">" &&
-    !doc.getText(beforeLatestRange).match(/version[\s]*=[\s]*"[\d\s]*"[\s]*/)
-  ) {
+  } else if (latestChar === ">" && beforeChars !== version) {
     edit("&gt;");
   }
 }
