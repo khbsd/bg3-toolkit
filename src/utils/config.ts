@@ -18,6 +18,7 @@ class Config extends Object {
   consoleLineLimit: number = 0;
   babes: boolean = true;
   reloadRemind: boolean = true;
+  replaceLocaTagSymbols: boolean = true;
 
   constructor() {
     super();

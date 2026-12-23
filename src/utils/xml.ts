@@ -206,7 +206,7 @@ export function stripOpeningClosingTags(file: XmlFile): string[] {
   for (const line of linesToDelete.toReversed()) {
     lines.splice(line, 1);
   }
-  
+
   return lines;
 }
 
@@ -298,4 +298,72 @@ export function getTemplateText(): string {
     new XmlFileTags(),
   ).join(EOL);
   return templateText;
+}
+
+export function replaceLocaSymbols(e: vscode.TextEditor) {
+  let doc = e.document;
+  let active = e.selection.active;
+
+  let beforeOpening = false;
+  let cpos = active.character;
+  let line = active.line;
+  while (!beforeOpening && cpos >= 0) {
+    let oldPos1 = new vscode.Position(line, cpos);
+
+    cpos += 1;
+    let newPos2 = new vscode.Position(line, cpos + 9);
+    let chars = doc.getText(new vscode.Range(oldPos1, newPos2));
+
+    //search down through the lines
+    beforeOpening = chars === xmlLineTags[XmlTag.CloseContent];
+    if (cpos >= doc.lineAt(line).text.length && !beforeOpening) {
+      line += 1;
+      cpos = 0;
+      continue;
+    }
+
+    if ((!beforeOpening && chars.includes(">")) || !chars) {
+      break;
+    }
+  }
+
+  if (!beforeOpening) {
+    return;
+  }
+
+  let version = doc
+    .lineAt(line)
+    .text.slice(0, active.character - 1)
+    .match(/version[\s]*=[\s]*"[\d\s]*"[\s]*/)?.[0].length;
+
+  if (!version) {
+    version = 0;
+  }
+
+  let beforePos1 = new vscode.Position(active.line, active.character - 1);
+  let beforeLatestRange = new vscode.Range(
+    new vscode.Position(active.line, active.character - version - 1),
+    beforePos1,
+  );
+
+  let latestRange = new vscode.Range(beforePos1, active);
+  let latestChar = doc.getText(latestRange);
+
+  function edit(replace: string) {
+    e.edit((editBuilder) => {
+      editBuilder.delete(latestRange);
+      editBuilder.insert(beforePos1, replace);
+    });
+  }
+
+  console.log(doc.getText(beforeLatestRange));
+
+  if (latestChar === "<") {
+    edit("&lt;");
+  } else if (
+    latestChar === ">" &&
+    !doc.getText(beforeLatestRange).match(/version[\s]*=[\s]*"[\d\s]*"[\s]*/)
+  ) {
+    edit("&gt;");
+  }
 }

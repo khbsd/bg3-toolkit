@@ -185,6 +185,11 @@
           "type": "boolean",
           "default": true,
           "description": "if the extension will remind you to reload before generating a mod template. can be safely ignored/dismissed."
+        },
+        "bg3-toolkit.replaceLocaTagSymbols": {
+          "type": "boolean",
+          "default": true,
+          "description": "if the extension will replace `<` and `>` in .xml files when typing within content tags. !! if the xml file does not have a `<contentList>` tag, does nothing."
         }
       }
     },
