@@ -368,6 +368,10 @@ export function replaceLocaSymbols(e: vscode.TextEditor) {
         latestChar,
         "with",
         [replace.slice(0, 1), "\\", replace.slice(1)].join(""),
+        "at line",
+        active.line + 1,
+        "column",
+        active.character,
       );
       editBuilder.delete(latestRange);
       editBuilder.insert(beforePos1, replace);
