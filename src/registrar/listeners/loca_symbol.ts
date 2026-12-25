@@ -9,11 +9,11 @@ export class Listener {
   setup() {
     vscode.window.onDidChangeTextEditorSelection((e) => {
       if (
-        !e ||
-        path.extname(e.textEditor.document.fileName).slice(1) !==
-          FileFormats[FileFormats.xml] ||
-        !e.textEditor.document.getText().includes("<contentList") ||
-        !getConf().replaceLocaTagSymbols
+        e &&
+        path.extname(e.textEditor.document.fileName).slice(1) ===
+          FileFormats[FileFormats.xml] &&
+        e.textEditor.document.getText().includes("<contentList") &&
+        getConf().replaceLocaTagSymbols
       ) {
         return;
       }
